@@ -73,11 +73,29 @@ a dependency.
 | Asset | Path | Standard |
 |---|---|---|
 | EVM (ETH, BSC, Polygon, Avalanche, Fantom, Base) | `m/44'/60'/0'/0/0` | BIP-44 |
-| Bitcoin (native SegWit, `bc1q…`) | `m/84'/0'/0'/0/0` | BIP-84 |
+| Bitcoin — receive address (native SegWit, `bc1q…`) | `m/84'/0'/0'/0/0` | BIP-84 |
+| Bitcoin — change address (internal chain) | `m/84'/0'/0'/1/0` | BIP-84 |
 
 The hot wallet uses a 12-word (128-bit entropy) mnemonic. The Cold Wallet
 Creator uses a 24-word (256-bit entropy) mnemonic for extra margin on a
 wallet meant to be generated once, offline, and stored long-term.
+
+### Why a separate change address?
+
+Earlier versions of the app sent BTC change back to the same address
+used for receiving. That's a privacy mistake Bitcoin's own public-ledger
+design makes costly: an on-chain observer can use the
+[common-input-ownership heuristic](https://en.bitcoin.it/wiki/Privacy#Common-input-ownership_heuristic)
+to link every incoming payment, every outgoing spend, and your running
+balance back to one address — and if that address is ever tied to your
+identity even once, your whole history becomes attributable.
+
+The app now derives a second, dedicated address on BIP-84's *internal*
+chain (`defaultBtcChangeDerivationPath` in
+[`btc_derivation.dart`](lib/src/btc_derivation.dart)) and routes change
+there instead. Both addresses come from the same seed via the same
+`deriveBtcFromMnemonic` function in this repo — the only difference is
+which path you pass it.
 
 ## Running it
 

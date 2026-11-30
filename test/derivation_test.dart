@@ -23,6 +23,10 @@ final testMnemonicWords = testMnemonic.split(' ');
 const expectedEvmAddress = '0x9858EfFD232B4033E47d90003D41EC34EcaEda94';
 const expectedBtcAddress = 'bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu';
 
+// BIP-84 spec test vector for the first *change* address, m/84'/0'/0'/1/0
+// (same mnemonic as above).
+const expectedBtcChangeAddress = 'bc1q8c6fshw2dlwun7ekn9qwf37cu2rn755upcp6el';
+
 void main() {
   group('EVM derivation', () {
     test('matches the well-known test-vector address', () async {
@@ -37,6 +41,21 @@ void main() {
       expect(address, expectedBtcAddress);
       expect(wif, isNotEmpty);
     });
+
+    test(
+      'change path matches the official BIP-84 spec test-vector address',
+      () {
+        final (address, wif) = deriveBtcFromMnemonic(
+          testMnemonic,
+          path: defaultBtcChangeDerivationPath,
+        );
+        expect(address, expectedBtcChangeAddress);
+        expect(wif, isNotEmpty);
+        // And it must differ from the receive address — the whole point.
+        final (receiveAddress, _) = deriveBtcFromMnemonic(testMnemonic);
+        expect(address, isNot(equals(receiveAddress)));
+      },
+    );
   });
 
   group('Cold Wallet Creator derivation, cross-checked against the hot wallet', () {

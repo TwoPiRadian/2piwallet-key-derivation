@@ -5,14 +5,28 @@
 // Used by 2π Wallet's regular ("hot") wallet to derive a native SegWit
 // (bc1q…) Bitcoin address from the SAME mnemonic used for the EVM address
 // (see evm_derivation.dart) — one seed, one path per asset.
+//
+// The app actually derives TWO addresses from this same function: the
+// external (receive) address below, and a separate internal (change)
+// address at [defaultBtcChangeDerivationPath]. Sends pull UTXOs from
+// both and route change to the internal one instead of reusing the
+// public receive address, so a send doesn't link back to an address
+// you've shared/published — see the README's "Derivation paths" section.
 
 import 'package:bip32/bip32.dart' as bip32;
 import 'package:bip39/bip39.dart' as bip39;
 import 'package:bitcoin_base/bitcoin_base.dart';
 
-/// BIP-84 path for native SegWit Bitcoin: m/84'/0'/0'/0/0
-/// Matches Trust Wallet, Ledger, and most modern wallets.
+/// BIP-84 *external* path for native SegWit Bitcoin: m/84'/0'/0'/0/0
+/// Matches Trust Wallet, Ledger, and most modern wallets. Used as the
+/// wallet's public receive address.
 const String defaultBtcDerivationPath = "m/84'/0'/0'/0/0";
+
+/// BIP-84 *internal* (change) path: m/84'/0'/0'/1/0 — identical to
+/// [defaultBtcDerivationPath] except the 4th component is 1 instead of 0,
+/// which is literally what "internal/change chain" means in BIP-44/84.
+/// Used only as the destination for change outputs on a send.
+const String defaultBtcChangeDerivationPath = "m/84'/0'/0'/1/0";
 
 /// Derives the native SegWit (bc1q…) address and WIF private key for
 /// [mnemonic] at [path]. No network calls, no storage — pure function.
