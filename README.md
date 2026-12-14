@@ -26,6 +26,13 @@ parameter so this code has zero Flutter dependency and runs as a normal
 Dart script. Everything else — every function body, every constant, every
 derivation path — is unchanged.
 
+**Monero (XMR)**: the app does not implement its own Monero key
+derivation. Wallet creation/restore from a 16-word Polyseed is delegated
+entirely to the [`cs_monero`](https://pub.dev/packages/cs_monero) package,
+built on Monero's own open-source `wallet2`/`monero_c` libraries — the
+same native code Cake Wallet and other Monero wallets use. There's no
+2π-specific derivation logic for this chain to audit here.
+
 ## Why two different implementations?
 
 - **Hot wallet** (`evm_derivation.dart` / `btc_derivation.dart`) uses the
